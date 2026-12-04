@@ -5,6 +5,15 @@ from base_assets.models import BaseAsset
 
 class FileAsset(BaseAsset):
     file = models.FileField(upload_to='files/', unique=True)
+    # Base64-encoded SHA256 checksum of the file, as reported by S3. Null if the
+    # file was uploaded without a SHA256 checksum.
+    sha256sum = models.CharField(
+        max_length=44,
+        null=True,
+        blank=True,
+        editable=False,
+        db_index=True,
+        )
 
     def delete(self, *args, **kwargs):
         super().delete(*args, **kwargs)

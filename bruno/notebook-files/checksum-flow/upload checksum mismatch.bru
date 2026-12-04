@@ -1,0 +1,30 @@
+meta {
+  name: upload checksum mismatch
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{file-checksum-flow-url}}
+  body: text
+  auth: inherit
+}
+
+headers {
+  Content-Type: {{file-checksum-flow-content-type}}
+  x-amz-checksum-sha256: {{file-checksum-flow-sha256sum}}
+}
+
+body:text {
+  {"content": "does not match the checksum passed to presign"}
+}
+
+tests {
+  test("Status code is 400", function () {
+      expect(res.getStatus()).to.equal(400);
+  });
+}
+
+settings {
+  encodeUrl: false
+}

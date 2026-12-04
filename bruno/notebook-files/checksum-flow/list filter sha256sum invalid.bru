@@ -1,0 +1,28 @@
+meta {
+  name: list filter sha256sum invalid
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{baseUrl}}/notebook-files/?sha256sum=not-a-checksum
+  body: none
+  auth: bearer
+}
+
+params:query {
+  sha256sum: not-a-checksum
+}
+
+auth:bearer {
+  token: {{ourJWT}}
+}
+
+tests {
+  test("Status code is 400", function () {
+      expect(res.getStatus()).to.equal(400);
+  });
+  test("Error is on sha256sum", function () {
+      expect(res.getBody()).to.have.property("sha256sum");
+  });
+}
