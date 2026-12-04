@@ -52,6 +52,7 @@ Create a bucket in a S3-compatible object storage. Generate an access- and secre
       {
         "Action": [
           "s3:GetObject",
+          "s3:GetObjectAttributes",
           "s3:PutObject",
           "s3:DeleteObject",
           "s3:ListBucket"
@@ -85,6 +86,12 @@ To create a new file asset, clients should perform three queries:
 1. Generate a pre-signed upload URL from `POST /{asset}/presign/`
 2. Upload the file to the bucket using the pre-signed URL
 3. Create the asset record `POST /{asset}/`
+
+To allow deduplication, clients can pass the hex-encoded SHA256 checksum of the file to step 1
+(`{"filename": "...", "content_type": "...", "sha256sum": "5891b5b5..."}`). In that case, step 2 must include the
+base64-encoded checksum in the `x-amz-checksum-sha256` header, and S3 rejects the upload if the content doesn't match.
+The checksum is then exposed as the read-only `sha256sum` field of the record created in step 3 (it is `null` for files
+uploaded without a checksum). Existing records with the same content can be found with `GET /{asset}/?sha256sum=...`.
 
 If clients don't perform step 3, unreferenced files are left in the bucket. These files can be deleted by running the following command
 
