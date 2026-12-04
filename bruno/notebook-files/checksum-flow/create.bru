@@ -1,0 +1,48 @@
+meta {
+  name: create
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/notebook-files/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{ourJWT}}
+}
+
+body:json {
+  {
+    "virtual_lab": "test-virtual-lab-1",
+    "title": "notebook-file-with-checksum",
+    "key": "{{file-checksum-flow-key}}",
+    "sha256sum": "0000000000000000000000000000000000000000000000000000000000000000"
+  }
+  
+}
+
+script:post-response {
+  try {
+    const uuid = res.getBody().url.replace(/.*\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/$/, "$1")
+    bru.setVar('file-checksum-flow-uuid', uuid)
+  }
+  catch (e) {
+    console.log(e)
+  }
+}
+
+tests {
+  test("Status code is 201", function () {
+      expect(res.getStatus()).to.equal(201);
+  });
+  test("sha256sum is retrieved from S3 (and not from the request body)", function () {
+      expect(res.getBody().sha256sum).to.equal(bru.getVar("file-checksum-flow-sha256sum"));
+  });
+}
+
+settings {
+  encodeUrl: true
+}

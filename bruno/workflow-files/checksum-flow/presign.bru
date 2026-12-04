@@ -1,0 +1,72 @@
+meta {
+  name: presign
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/workflow-files/presign/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{ourJWT}}
+}
+
+body:json {
+  {
+    "filename": "test-workflow-with-checksum.naavrewf",
+    "content_type": "{{file-checksum-flow-content-type}}",
+    "sha256sum": "{{file-checksum-flow-sha256sum}}"
+  }
+}
+
+script:pre-request {
+  try {
+    bru.setVar('file-checksum-flow-content-type', 'application/json')
+    const CryptoJS = require('crypto-js');
+    const content = JSON.stringify({
+      "chart": {
+        "offset": {
+          "x": 0,
+          "y": 0
+        },
+        "scale": 1,
+        "nodes": {},
+        "links": {},
+        "selected": {},
+        "hovered": {}
+      }
+    }, null, 2);
+    const hash = CryptoJS.SHA256(content);
+    bru.setVar('file-checksum-flow-content', content);
+    bru.setVar('file-checksum-flow-sha256sum', hash.toString(CryptoJS.enc.Hex));
+    bru.setVar('file-checksum-flow-sha256sum-base64', hash.toString(CryptoJS.enc.Base64));
+  }
+  catch (e) {
+    console.log(e)
+  }
+}
+
+script:post-response {
+  try {
+    bru.setVar('file-checksum-flow-url', res.getBody().url)
+    bru.setVar('file-checksum-flow-key', res.getBody().key)
+    console.log(res.getBody().url)
+    console.log(bru.getVar('file-checksum-flow-url'))
+  }
+  catch (e) {
+    console.log(e)
+  }
+}
+
+tests {
+  test("Status code is 200", function () {
+      expect(res.getStatus()).to.equal(200);
+  });
+}
+
+settings {
+  encodeUrl: true
+}

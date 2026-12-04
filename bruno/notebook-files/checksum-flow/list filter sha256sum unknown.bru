@@ -1,0 +1,29 @@
+meta {
+  name: list filter sha256sum unknown
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/notebook-files/?sha256sum=0000000000000000000000000000000000000000000000000000000000000000
+  body: none
+  auth: bearer
+}
+
+params:query {
+  sha256sum: 0000000000000000000000000000000000000000000000000000000000000000
+}
+
+auth:bearer {
+  token: {{ourJWT}}
+}
+
+tests {
+  test("Status code is 200", function () {
+      expect(res.getStatus()).to.equal(200);
+  });
+  test("JSON response is valid", function () {
+      var jsonData = res.getBody();
+      expect(jsonData.count).to.eq(0);
+  });
+}

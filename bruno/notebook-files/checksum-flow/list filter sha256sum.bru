@@ -1,0 +1,30 @@
+meta {
+  name: list filter sha256sum
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/notebook-files/?sha256sum={{file-checksum-flow-sha256sum}}
+  body: none
+  auth: bearer
+}
+
+params:query {
+  sha256sum: {{file-checksum-flow-sha256sum}}
+}
+
+auth:bearer {
+  token: {{ourJWT}}
+}
+
+tests {
+  test("Status code is 200", function () {
+      expect(res.getStatus()).to.equal(200);
+  });
+  test("JSON response is valid", function () {
+      var jsonData = res.getBody();
+      expect(jsonData.count).to.eq(1);
+      expect(jsonData.results[0].sha256sum).to.eq(bru.getVar("file-checksum-flow-sha256sum"));
+  });
+}
