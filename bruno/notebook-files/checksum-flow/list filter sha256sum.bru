@@ -5,13 +5,13 @@ meta {
 }
 
 get {
-  url: {{baseUrl}}/notebook-files/?sha256sum={{file-checksum-flow-sha256sum}}
+  url: {{baseUrl}}/notebook-files/?sha256sum={{file-checksum-flow-sha256sum-base64url}}
   body: none
   auth: bearer
 }
 
 params:query {
-  sha256sum: {{file-checksum-flow-sha256sum}}
+  sha256sum: {{file-checksum-flow-sha256sum-base64url}}
 }
 
 auth:bearer {

@@ -1,5 +1,3 @@
-import base64
-
 from django.core.exceptions import ImproperlyConfigured
 from django.core.files.storage import default_storage
 from storages.backends.s3 import S3Storage
@@ -22,8 +20,8 @@ class S3StorageService:
             ):
         """ Generate a presigned upload URL
 
-        If `sha256sum` (hex-encoded) is set, the checksum is included in the
-        signed URL. The client must then send it (base64-encoded) in the
+        If `sha256sum` (base64-encoded) is set, the checksum is included in the
+        signed URL. The client must then send the same value in the
         `x-amz-checksum-sha256` header of the upload request. S3 verifies the
         uploaded content against it, and stores it with the object.
         """
@@ -38,8 +36,7 @@ class S3StorageService:
             "ContentType": content_type,
             }
         if sha256sum is not None:
-            # TODO: receive the sha256 sum already base64-encoded to avoid this circus
-            params["ChecksumSHA256"] = base64.b64encode(bytes.fromhex(sha256sum)).decode()
+            params["ChecksumSHA256"] = sha256sum
 
         url = self.storage.connection.meta.client.generate_presigned_url(
             "put_object",
@@ -53,7 +50,7 @@ class S3StorageService:
         return self.storage.exists(key)
 
     def get_sha256sum(self, key):
-        """ Get the hex-encoded SHA256 checksum of an object
+        """ Get the base64-encoded SHA256 checksum of an object
 
         The checksum is retrieved from the object attributes, without
         downloading the object. Returns None if the object was uploaded without
@@ -64,11 +61,7 @@ class S3StorageService:
             Key=key,
             ObjectAttributes=['Checksum'],
             )
-        checksum = response.get('Checksum', {}).get('ChecksumSHA256')
-        if checksum is None:
-            return None
-        # TODO: return b64 encoded
-        return base64.b64decode(checksum).hex()
+        return response.get('Checksum', {}).get('ChecksumSHA256')
 
     def check_connection(self):
         self.storage.connection.meta.client.head_bucket(Bucket=self.storage.bucket.name)

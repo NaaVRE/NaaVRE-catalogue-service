@@ -41,8 +41,8 @@ script:pre-request {
     }, null, 2);
     const hash = CryptoJS.SHA256(content);
     bru.setVar('file-checksum-flow-content', content);
-    bru.setVar('file-checksum-flow-sha256sum', hash.toString(CryptoJS.enc.Hex));
-    bru.setVar('file-checksum-flow-sha256sum-base64', hash.toString(CryptoJS.enc.Base64));
+    bru.setVar('file-checksum-flow-sha256sum', hash.toString(CryptoJS.enc.Base64));
+    bru.setVar('file-checksum-flow-sha256sum-base64url', hash.toString(CryptoJS.enc.Base64url));
   }
   catch (e) {
     console.log(e)

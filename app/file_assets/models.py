@@ -5,11 +5,10 @@ from base_assets.models import BaseAsset
 
 class FileAsset(BaseAsset):
     file = models.FileField(upload_to='files/', unique=True)
-    # Hex-encoded SHA256 checksum of the file, as reported by S3. Null if the
+    # Base64-encoded SHA256 checksum of the file, as reported by S3. Null if the
     # file was uploaded without a SHA256 checksum.
-    # TODO: must be b64 encoded
     sha256sum = models.CharField(
-        max_length=64,
+        max_length=44,
         null=True,
         blank=True,
         editable=False,

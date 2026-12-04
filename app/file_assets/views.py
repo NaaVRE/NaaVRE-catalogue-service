@@ -5,6 +5,7 @@ import uuid
 
 from base_assets.views import BaseAssetViewSet
 from . import models
+from .filters import FileAssetFilterSet
 from . import serializers
 from .services.s3storage import S3StorageService
 
@@ -12,7 +13,7 @@ from .services.s3storage import S3StorageService
 class FileAssetViewSet(BaseAssetViewSet):
     queryset = models.FileAsset.objects.all()
     serializer_class = serializers.FileAssetSerializer
-    filterset_fields = BaseAssetViewSet.filterset_fields + ['sha256sum']
+    filterset_class = FileAssetFilterSet
 
     def __init__(self, **kwargs):
         self.s3_service = S3StorageService()
@@ -24,12 +25,11 @@ class FileAssetViewSet(BaseAssetViewSet):
 
         Expected input: {"filename": "example.ipynb", "content_type": "application/json"}
 
-        Optionally, the input can include the hex-encoded SHA256 checksum of
-        the file: {..., "sha256sum": "5891b5b522d5df..."}. In that case, the
-        upload request must include the base64-encoded checksum in the
+        Optionally, the input can include the base64-encoded SHA256 checksum
+        of the file: {..., "sha256sum": "WJG1tS..."}.
+        In that case, the upload request must include the same value in the
         `x-amz-checksum-sha256` header. The checksum is then verified by S3,
         and exposed as the `sha256sum` field of the created record.
-        # TODO: update example for b64 encoding
 
         Returns:
             `key`: S3 object key (i.e. the path in the bucket)

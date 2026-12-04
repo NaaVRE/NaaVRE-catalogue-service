@@ -1,3 +1,6 @@
+import base64
+import binascii
+
 from rest_framework import serializers
 
 from base_assets.serializers import BaseAssetSerializer
@@ -17,6 +20,20 @@ def key_does_not_exist_in_db(key):
     if qs.exists():
         raise serializers.ValidationError(
             'a record with this key already exists in the database'
+            )
+
+
+def is_base64_sha256sum(value):
+    """ Check that value is a base64-encoded SHA256 checksum """
+    try:
+        decoded = base64.b64decode(value, validate=True)
+    except (binascii.Error, ValueError):
+        decoded = None
+    # Re-encoding ensures that the value is in canonical form, so that it can
+    # be compared to the value returned by S3.
+    if decoded is None or len(decoded) != 32 or base64.b64encode(decoded).decode() != value:
+        raise serializers.ValidationError(
+            'must be a base64-encoded SHA256 checksum'
             )
 
 
@@ -44,16 +61,12 @@ class FileAssetSerializer(BaseAssetSerializer):
 class PresignRequestSerializer(serializers.Serializer):
     filename = serializers.CharField()
     content_type = serializers.RegexField(r'^\w+/[-+.\w]+$')
-    # TODO: must be b64 encoded
-    sha256sum = serializers.RegexField(
-        r'^[0-9a-fA-F]{64}$',
+    sha256sum = serializers.CharField(
         required=False,
+        validators=[is_base64_sha256sum],
         help_text=(
-            'Hex-encoded SHA256 checksum of the file. If set, the upload '
-            'request must include the base64-encoded checksum in the '
+            'Base64-encoded SHA256 checksum of the file. If set, the upload '
+            'request must include the same value in the '
             '`x-amz-checksum-sha256` header.'
             ),
         )
-
-    def validate_sha256sum(self, value):
-        return value.lower()
