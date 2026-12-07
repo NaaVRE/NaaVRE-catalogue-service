@@ -52,7 +52,6 @@ Create a bucket in a S3-compatible object storage. Generate an access- and secre
       {
         "Action": [
           "s3:GetObject",
-          "s3:GetObjectAttributes",
           "s3:PutObject",
           "s3:DeleteObject",
           "s3:ListBucket"

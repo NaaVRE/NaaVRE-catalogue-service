@@ -52,16 +52,16 @@ class S3StorageService:
     def get_sha256sum(self, key):
         """ Get the base64-encoded SHA256 checksum of an object
 
-        The checksum is retrieved from the object attributes, without
+        The checksum is retrieved from the object metadata (HeadObject), without
         downloading the object. Returns None if the object was uploaded without
         a SHA256 checksum.
         """
-        response = self.storage.connection.meta.client.get_object_attributes(
+        response = self.storage.connection.meta.client.head_object(
             Bucket=self.storage.bucket.name,
             Key=key,
-            ObjectAttributes=['Checksum'],
+            ChecksumMode='ENABLED',
             )
-        return response.get('Checksum', {}).get('ChecksumSHA256')
+        return response.get('ChecksumSHA256')
 
     def check_connection(self):
         self.storage.connection.meta.client.head_bucket(Bucket=self.storage.bucket.name)
