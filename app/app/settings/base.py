@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'virtual_lab_instances',
     'workflow_cells',
     'workflow_files',
+    'workflow_runs',
     'workflows',
     ]
 
