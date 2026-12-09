@@ -86,6 +86,13 @@ To create a new file asset, clients should perform three queries:
 2. Upload the file to the bucket using the pre-signed URL
 3. Create the asset record `POST /{asset}/`
 
+To allow deduplication, clients can pass the base64-encoded SHA256 checksum of the file to step 1
+(`{"filename": "...", "content_type": "...", "sha256sum": "WJG1tS..."}`). In that
+case, step 2 must include the same value in the `x-amz-checksum-sha256` header, and S3 rejects the upload if the content
+doesn't match. The checksum is then exposed as the read-only `sha256sum` field of the record created in step 3 (it is
+`null` for files uploaded without a checksum). Existing records with the same content can be found with
+`GET /{asset}/?sha256sum=...`, where the checksum is base64url-encoded.
+
 If clients don't perform step 3, unreferenced files are left in the bucket. These files can be deleted by running the following command
 
 ```shell

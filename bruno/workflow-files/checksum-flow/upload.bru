@@ -1,0 +1,30 @@
+meta {
+  name: upload
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{file-checksum-flow-url}}
+  body: text
+  auth: inherit
+}
+
+headers {
+  Content-Type: {{file-checksum-flow-content-type}}
+  x-amz-checksum-sha256: {{file-checksum-flow-sha256sum}}
+}
+
+body:text {
+  {{file-checksum-flow-content}}
+}
+
+tests {
+  test("Status code is 200", function () {
+      expect(res.getStatus()).to.equal(200);
+  });
+}
+
+settings {
+  encodeUrl: false
+}

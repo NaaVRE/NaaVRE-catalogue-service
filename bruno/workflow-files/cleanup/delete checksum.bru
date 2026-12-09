@@ -1,0 +1,21 @@
+meta {
+  name: delete checksum
+  type: http
+  seq: 3
+}
+
+delete {
+  url: {{baseUrl}}/workflow-files/{{file-checksum-flow-uuid}}/
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{ourJWT}}
+}
+
+tests {
+  test("Status code is 204", function () {
+      expect(res.getStatus()).to.equal(204);
+  });
+}
