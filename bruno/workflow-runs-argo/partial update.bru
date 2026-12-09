@@ -1,0 +1,39 @@
+meta {
+  name: partial update
+  type: http
+  seq: 9
+}
+
+patch {
+  url: {{argo-run-href}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{ourJWT}}
+}
+
+body:json {
+  {
+    "phase": "Running",
+    "progress": "1/3",
+    "nodes": {"argo-run-1-123": {"phase": "Running"}}
+  }
+}
+
+tests {
+  test("Status code is 200", function () {
+      expect(res.getStatus()).to.equal(200);
+  });
+  test("JSON response is valid", function () {
+      const jsonData = res.getBody();
+      expect(jsonData).to.include({"phase": "Running", "progress": "1/3"});
+      expect(jsonData.nodes).to.deep.equal({"argo-run-1-123": {"phase": "Running"}});
+  });
+}
+
+settings {
+  encodeUrl: false
+  timeout: 0
+}

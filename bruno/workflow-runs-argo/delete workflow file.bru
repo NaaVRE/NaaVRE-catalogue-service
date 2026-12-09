@@ -1,0 +1,26 @@
+meta {
+  name: delete workflow file
+  type: http
+  seq: 13
+}
+
+delete {
+  url: {{argo-run-file-href}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{ourJWT}}
+}
+
+tests {
+  test("Status code is 204", function () {
+      expect(res.getStatus()).to.equal(204);
+  });
+}
+
+settings {
+  encodeUrl: false
+  timeout: 0
+}

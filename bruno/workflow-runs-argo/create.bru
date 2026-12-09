@@ -1,0 +1,77 @@
+meta {
+  name: create
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/workflow-runs/argo/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{ourJWT}}
+}
+
+body:json {
+  {
+    "virtual_lab": "test-virtual-lab-1",
+    "title": "argo-run-1",
+    "workflow_file": "{{argo-run-file-href}}",
+    "parameters": [
+      {
+        "name": "param_a",
+        "node_id": "e15387ac-09da-4144-9d9b-56e4424e01cc",
+        "value": "a"
+      },
+      {
+        "name": "param_b",
+        "node_id": "e15387ac-09da-4144-9d9b-56e4424e01cc",
+        "value": "b"
+      }
+    ],
+    "run_url": "https://argo.example.com/workflows/default/argo-run-1",
+    "phase": "Pending"
+  }
+}
+
+script:post-response {
+  bru.setVar('argo-run-href', res.getBody().url)
+}
+
+tests {
+  test("Status code is 201", function () {
+      expect(res.getStatus()).to.equal(201);
+  });
+  test("JSON response is valid", function () {
+      const jsonData = res.getBody();
+      expect(jsonData).to.include({
+          "owner": "test-user-2",
+          "virtual_lab": "test-virtual-lab-1",
+          "title": "argo-run-1",
+          "workflow_file": bru.getVar('argo-run-file-href'),
+          "run_url": "https://argo.example.com/workflows/default/argo-run-1",
+          "phase": "Pending",
+          "progress": "",
+      });
+      expect(jsonData.parameters).to.deep.equal([
+        {
+          "name": "param_a",
+          "node_id": "e15387ac-09da-4144-9d9b-56e4424e01cc",
+          "value": "a"
+        },
+        {
+          "name": "param_b",
+          "node_id": "e15387ac-09da-4144-9d9b-56e4424e01cc",
+          "value": "b"
+        }
+      ]);
+      expect(jsonData.nodes).to.deep.equal({});
+  });
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

@@ -1,0 +1,54 @@
+meta {
+  name: create other
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/workflow-runs/argo/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{ourJWT}}
+}
+
+body:json {
+  {
+    "virtual_lab": "test-virtual-lab-1",
+    "title": "argo-run-2",
+    "workflow_file": "{{argo-run-file-href}}",
+    "run_url": "https://argo.example.com/workflows/default/argo-run-2",
+    "phase": "Pending"
+  }
+}
+
+script:post-response {
+  bru.setVar('argo-run-other-href', res.getBody().url)
+}
+
+tests {
+  test("Status code is 201", function () {
+      expect(res.getStatus()).to.equal(201);
+  });
+  test("JSON response is valid", function () {
+      const jsonData = res.getBody();
+      expect(jsonData).to.include({
+          "owner": "test-user-2",
+          "virtual_lab": "test-virtual-lab-1",
+          "title": "argo-run-2",
+          "workflow_file": bru.getVar('argo-run-file-href'),
+          "run_url": "https://argo.example.com/workflows/default/argo-run-2",
+          "phase": "Pending",
+          "progress": "",
+      });
+      expect(jsonData.parameters).to.deep.equal([]);
+      expect(jsonData.nodes).to.deep.equal({});
+  });
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

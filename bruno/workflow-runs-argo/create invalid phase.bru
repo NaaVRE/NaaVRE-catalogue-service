@@ -1,0 +1,35 @@
+meta {
+  name: create invalid phase
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/workflow-runs/argo/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{ourJWT}}
+}
+
+body:json {
+  {
+    "virtual_lab": "test-virtual-lab-1",
+    "title": "argo-run-invalid",
+    "workflow_file": "{{argo-run-file-href}}",
+    "phase": "Bogus"
+  }
+}
+
+tests {
+  test("Status code is 400", function () {
+      expect(res.getStatus()).to.equal(400);
+  });
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
