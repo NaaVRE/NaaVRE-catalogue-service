@@ -21,3 +21,7 @@ class Workflow(BaseAsset):
         max_length=50, blank=True,
         help_text='Workflow progress (example: 5/5)'
         )
+
+    class Meta:
+        verbose_name = 'workflow (deprecated)'
+        verbose_name_plural = 'workflows (deprecated)'
