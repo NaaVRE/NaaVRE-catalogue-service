@@ -19,7 +19,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 # Application definition
 
 INSTALLED_APPS = [
-    'django.contrib.admin',
+    'app.apps.MyAdminConfig',  # django.contrib.admin override
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
