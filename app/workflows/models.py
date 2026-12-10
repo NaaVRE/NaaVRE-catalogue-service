@@ -4,6 +4,7 @@ from base_assets.models import BaseAsset
 
 
 class Workflow(BaseAsset):
+    """ Deprecated: use workflow_runs.models.ArgoWorkflowRun instead """
     source_url = models.URLField(
         blank=True, verbose_name='source URL',
         help_text='URL workflows source file in naavrewf format',

@@ -1,0 +1,26 @@
+meta {
+  name: retrieve not ours
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{argo-run-href}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{notOurJWT}}
+}
+
+tests {
+  test("Status code is 404", function () {
+      expect(res.getStatus()).to.equal(404);
+  });
+}
+
+settings {
+  encodeUrl: false
+  timeout: 0
+}

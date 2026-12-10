@@ -1,0 +1,30 @@
+meta {
+  name: list filter phase
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/workflow-runs/argo/?phase=Running
+  body: none
+  auth: bearer
+}
+
+params:query {
+  phase: Running
+}
+
+auth:bearer {
+  token: {{ourJWT}}
+}
+
+tests {
+  test("Status code is 200", function () {
+      expect(res.getStatus()).to.equal(200);
+  });
+  test("Run is listed", function () {
+      const body = res.getBody();
+      expect(body.results.map(r => r.url)).to.include(bru.getVar('argo-run-href'));
+      body.results.forEach(r => expect(r.phase).to.equal("Running"));
+  });
+}
